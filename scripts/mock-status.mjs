@@ -1,5 +1,5 @@
-// Serves a built site (dist/) with a fake GET /api/status, to look at the status
-// page without the TX2: `node scripts/mock-status.mjs dist ok|loading|down|401 [port]`.
+// Serves a built site (dist/) with a fake GET /api/status and POST /v1/step, to look
+// at the status and talk pages without the TX2: `node scripts/mock-status.mjs dist ok|loading|down|401 [port]`.
 // Prints the URL. Nothing is written anywhere.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -30,8 +30,25 @@ async function file(path) {
 	}
 }
 
+/* A fake step: the ask back as a reindeer would, a clock read, a hand when the tools carry one. */
+async function stepOf(req) {
+	let raw = '';
+	for await (const chunk of req) raw += chunk;
+	const body = JSON.parse(raw || '{}');
+	const ask = [...(body.messages || [])].reverse().find((m) => m.role === 'user')?.content || '';
+	const hands = (body.tools || []).some((t) => t.function?.name === 'run');
+	const calls = hands ? [{ function: { name: 'run', arguments: { command: 'git status --short' } } }] : [];
+	return { text: `*antlers shimmer* ${ask.slice(0, 40)}… try git reset --soft HEAD~1 ⏱ asked 14:44:01, answered 14:44:11, counted 10 s`, calls, ran: [{ result: '1764900000 2026-12-04 23:30:00 UTC' }] };
+}
+
 const server = createServer(async (req, res) => {
 	const url = new URL(req.url, 'http://x');
+	if (url.pathname === '/v1/step' && req.method === 'POST') {
+		if (mode === '401') { res.writeHead(401, { 'Content-Type': 'text/plain' }); return res.end('Access denied'); }
+		if (mode === 'down') { res.writeHead(502, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'connect: connection refused' })); }
+		res.writeHead(200, { 'Content-Type': 'application/json' });
+		return res.end(JSON.stringify(await stepOf(req)));
+	}
 	if (url.pathname === '/api/status') {
 		if (mode === '401') { res.writeHead(401, { 'Content-Type': 'text/plain' }); return res.end('Access denied'); }
 		res.writeHead(200, { 'Content-Type': 'application/json' });

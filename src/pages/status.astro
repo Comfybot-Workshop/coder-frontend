@@ -34,6 +34,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
       <div class="row">
         <button type="button" id="check" title="Ask the model server again">Check now</button>
         <a class="signin" id="signin" href="/api/status" hidden>Sign in through Cloudflare Access, then come back</a>
+        <a href="/status/talk/" id="talk">Talk to him</a>
         <span class="muted small" id="next"></span>
       </div>
     </section>
@@ -47,81 +48,6 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   </section>
 </div>
 </StarlightPage>
-
-<style is:global>
-  .coder-status .muted { color: var(--sl-color-gray-3); }
-  .coder-status .small { font-size: 13px; }
-  .coder-status .lede { margin: 0 0 14px; }
-  /* The Christmas of the old comfy-bot page: red to green and back, 6 s. */
-  @keyframes coder-fade {
-    0%, 15% { background-color: var(--xmas-red); }
-    40%, 60% { background-color: var(--xmas-green); }
-    85%, 100% { background-color: var(--xmas-red); }
-  }
-  @keyframes coder-edge {
-    0%, 15% { outline-color: var(--xmas-bright-red); }
-    40%, 60% { outline-color: var(--xmas-live); }
-    85%, 100% { outline-color: var(--xmas-bright-red); }
-  }
-  .coder-status .stage {
-    border-radius: 14px;
-    padding: 12px;
-    background-color: var(--xmas-red);
-    animation: coder-fade 6s ease-in-out infinite;
-    margin-bottom: 18px;
-  }
-  .coder-status .stage .card {
-    margin: 0;
-    outline: 2px solid var(--xmas-bright-red);
-    animation: coder-edge 6s ease-in-out infinite;
-  }
-  /* The card's edge follows the model server once it is known: steady green when it answers,
-     red when it does not, amber while it loads. The stage keeps fading. */
-  body[data-tone='live'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-live); }
-  body[data-tone='bad'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-bright-red); }
-  body[data-tone='wait'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-wait); }
-  @media (prefers-reduced-motion: reduce) {
-    .coder-status .stage, .coder-status .stage .card { animation: none; }
-    .coder-status .stage { background: linear-gradient(90deg, var(--xmas-red), var(--xmas-green)); }
-  }
-  .coder-status .card { background: var(--xmas-card); border: 1px solid var(--xmas-line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
-  .coder-status .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
-  .coder-status .card h2 .aside { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--sl-color-gray-3); }
-  .coder-status .head { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-  .coder-status .pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--xmas-line); color: var(--sl-color-gray-3); }
-  .coder-status .pill.live { color: var(--xmas-live); border-color: var(--xmas-live); }
-  .coder-status .pill.bad { color: var(--xmas-bright-red); border-color: var(--xmas-bright-red); }
-  .coder-status .pill.wait { color: var(--xmas-wait); border-color: var(--xmas-wait); }
-  .coder-status .pill.pulse { animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: .55; } }
-  .coder-status .feed { margin-left: auto; font-size: 13px; color: var(--sl-color-gray-3); }
-  .coder-status .feed.on { color: var(--xmas-live); }
-  .coder-status ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 12px 0; }
-  .coder-status ol.steps li { flex: 1; text-align: center; font-size: 13px; padding: 5px; border-radius: 6px; background: var(--xmas-console); color: var(--sl-color-gray-3); border: 1px solid var(--xmas-line); margin: 0; }
-  .coder-status ol.steps li.done { color: var(--xmas-live); border-color: #2d5f49; }
-  .coder-status ol.steps li.now { color: var(--xmas-wait); border-color: #6b5a22; }
-  .coder-status .mono { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-wrap: break-word; }
-  .coder-status .note { padding: 8px 11px; border-radius: 7px; margin: 10px 0; background: var(--xmas-console); border-left: 3px solid var(--xmas-line); }
-  .coder-status .note.good { border-color: var(--xmas-live); }
-  .coder-status .note.bad { border-color: var(--xmas-bright-red); }
-  /* The console: a terminal of the checks, the newest at the bottom, a cursor blinking after it. */
-  .coder-status .console { background: var(--xmas-console); border: 1px solid var(--xmas-line); border-radius: 7px; padding: 8px 10px; max-height: 170px; overflow: auto; margin: 10px 0; }
-  .coder-status .console .good { color: var(--xmas-live); }
-  .coder-status .console .bad { color: var(--xmas-bright-red); }
-  .coder-status .console::after { content: '▍'; animation: blink 1.1s steps(1) infinite; color: var(--sl-color-gray-3); }
-  @keyframes blink { 50% { opacity: 0; } }
-  .coder-status .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .coder-status button { background: var(--sl-color-accent); color: #0d0e12; border: 0; border-radius: 7px; padding: 7px 15px; font: inherit; font-weight: 600; cursor: pointer; }
-  .coder-status button:disabled { opacity: .5; }
-  .coder-status .signin { color: var(--xmas-wait); }
-  .coder-status .trace { border-top: 1px solid var(--xmas-line); padding: 8px 0; }
-  .coder-status .trace summary { cursor: pointer; display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; font-weight: 400; }
-  .coder-status .trace summary::marker, .coder-status .trace summary::-webkit-details-marker { display: none; }
-  .coder-status .when { color: var(--sl-color-gray-3); font-size: 13px; }
-  .coder-status .ask { font-weight: 600; }
-  .coder-status .call { display: block; font: 13px ui-monospace, Consolas, monospace; color: var(--sl-color-accent); margin-top: 4px; }
-  .coder-status .reply { margin-top: 6px; background: var(--xmas-console); border-radius: 6px; padding: 7px 9px; }
-</style>
 
 <script>
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -246,8 +172,9 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
   async function load() {
     let s: Status;
     try {
-      const r = await fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' });
-      if (r.status === 401 || r.status === 403) s = { error_read: `HTTP ${r.status}`, denied: true };
+      const r = await fetch('/api/status', { cache: 'no-store', credentials: 'same-origin', redirect: 'manual' });
+      /* Cloudflare Access answers a request without its cookie with a redirect to its login page, or a 401. */
+      if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) s = { error_read: r.status ? `HTTP ${r.status}` : 'sent to the Access login', denied: true };
       else if (!r.ok) throw new Error(`HTTP ${r.status}`);
       else s = await r.json();
     } catch (e) {

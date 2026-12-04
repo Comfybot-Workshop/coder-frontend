@@ -9,6 +9,11 @@ Actions and published by GitHub Pages at <https://coder.robkrum.com>.
 - `/status/`: the agent's card (health, a console of checks, what he did
   lately), reading `GET /api/status` from the TX2 through the same host. It is
   for the signed-in owner: Cloudflare Access covers it, and the API.
+- `/status/talk/`: talk to him, the page the agent serves at `/` on the
+  board: each ask is a `POST /v1/step` through the same host, with his card
+  (`src/data/coder.json`, a copy of the agent's `persona/coder.json`, read
+  by `src/lib/persona.ts` as the agent's `persona.rs` reads it). Under
+  `/status/` so the same Access rule covers it.
 - `/hosting/`: how one hostname reaches both GitHub Pages and the board, and
   the Cloudflare and GitHub settings that make it so.
 
@@ -16,9 +21,9 @@ Actions and published by GitHub Pages at <https://coder.robkrum.com>.
 npm ci
 npm run dev                 # http://localhost:4321
 npm run build               # dist/
-npm run mock -- dist ok     # dist/ with a fake /api/status (ok | loading | down | 401)
+npm run mock -- dist ok     # dist/ with a fake /api/status and /v1/step (ok | loading | down | 401)
 ```
 
 The Christmas look (holly green, cranberry red, the candy-cane stripe, snow,
-and the status page fading between red and green) is `src/styles/christmas.css`
-and `src/pages/status.astro`.
+and the status and talk pages fading between red and green) is
+`src/styles/christmas.css` and `src/styles/coder.css`.

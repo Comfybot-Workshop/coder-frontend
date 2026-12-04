@@ -11,12 +11,13 @@ export default defineConfig({
 			title: 'Coder',
 			description: 'Coder, the Digital Reindeer: the coding agent of comfy-bot, answering from a Jetson TX2.',
 			favicon: '/favicon.svg',
-			customCss: ['./src/styles/christmas.css'],
+			customCss: ['./src/styles/christmas.css', './src/styles/coder.css'],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/biggestsonicfan/coder-frontend' },
 			],
 			sidebar: [
 				{ label: 'Status', link: '/status/', badge: { text: 'signed in', variant: 'caution' } },
+				{ label: 'Talk to Coder', link: '/status/talk/', badge: { text: 'signed in', variant: 'caution' } },
 				{ label: 'About Coder', slug: 'about' },
 				{ label: 'The API', slug: 'endpoints' },
 				{ label: 'How this site is served', slug: 'hosting' },

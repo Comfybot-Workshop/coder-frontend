@@ -10,7 +10,7 @@ three of them come through the Cloudflare Tunnel (see
 | route | what |
 |---|---|
 | `GET /health` | `{"ok":true}`: the callers' check |
-| `POST /v1/step` | one model step: `model`, `messages`, `tools`, `num_ctx`, `think`, `last`; answers `text`, `calls`, `ran` |
+| `POST /v1/step` | one model step: `model`, `messages`, `tools`, `num_ctx`, `think`, `last`; answers `text`, `calls`, `ran`. The [talk page](/status/talk/) sends these with `X-Coder-From: page` |
 | `GET /api/status` | what the [status page](/status/) reads (below) |
 | `GET /` and `GET /status` on the board itself | the agent's own talk and status pages; here they are this site's |
 

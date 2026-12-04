@@ -66,7 +66,8 @@ Then **Access controls → Applications → the `coder` application**:
    **401 Response for Service Auth policies** off under Additional settings:
    it is for applications that only have Service Auth.
 
-What a visitor sees at `/status/` after this: the owner, after signing in
+What a visitor sees at `/status/` (and at `/status/talk/`, which sits under
+it for this reason) after this: the owner, after signing in
 once, the page; a program with the service token, the page's HTML and the
 JSON behind it; anyone else, Cloudflare's login, and after a login with any
 other identity Access's own refusal (its 403). Access cannot answer a plain
@@ -76,9 +77,10 @@ service gets to "403 everyone else".
 ## What else moved
 
 - The agent's own talk page lived at `/` on this host. Through
-  `coder.robkrum.com` that is now this site's home; the agent still serves
-  its talk page at `/` on the board and through comfy-bot's
-  `/api/coder/site/`, which fetches it with the service token.
+  `coder.robkrum.com` that is now this site's home, and the talk is this
+  site's [`/status/talk/`](/status/talk/); the agent still serves its own at
+  `/` on the board and through comfy-bot's `/api/coder/site/`, which fetches
+  it with the service token.
 - comfy-bot's `CODER_URL` stays `https://coder.robkrum.com`: `/v1/step` and
   `/health` route to the board as before.
 
@@ -100,5 +102,5 @@ curl -sI https://biggestsonicfan.github.io/ -H "Host: coder.robkrum.com" | head 
 npm ci
 npm run dev                 # http://localhost:4321
 npm run build               # dist/
-npm run mock -- dist ok     # dist/ plus a fake /api/status (ok | loading | down | 401)
+npm run mock -- dist ok     # dist/ plus a fake /api/status and /v1/step (ok | loading | down | 401)
 ```
