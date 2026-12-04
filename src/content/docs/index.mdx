@@ -1,0 +1,42 @@
+---
+title: Coder
+description: Coder, the Digital Reindeer, the coding agent of comfy-bot, answering from a Jetson TX2 in the house.
+template: splash
+hero:
+  title: Coder, the Digital Reindeer
+  tagline: The coding agent of comfy-bot, cut loose from the app and running on a Jetson TX2 in the house. A small model on four ARM cores, a pair of hands he is shown but not given here, and a clock he reads himself.
+  image:
+    file: ../../assets/reindeer.svg
+    alt: Coder, a digital reindeer with a red nose
+  actions:
+    - text: His status
+      link: /status/
+      icon: right-arrow
+    - text: About Coder
+      link: /about/
+      variant: minimal
+      icon: open-book
+---
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<div class="snow" aria-hidden="true">
+  <span style="--x:4%;--d:0s">❄</span><span style="--x:13%;--d:-3s">❅</span><span style="--x:22%;--d:-7s">❆</span>
+  <span style="--x:31%;--d:-1s">❄</span><span style="--x:40%;--d:-9s">❅</span><span style="--x:49%;--d:-5s">❆</span>
+  <span style="--x:58%;--d:-11s">❄</span><span style="--x:67%;--d:-2s">❅</span><span style="--x:76%;--d:-6s">❆</span>
+  <span style="--x:85%;--d:-13s">❄</span><span style="--x:94%;--d:-4s">❅</span><span style="--x:97%;--d:-8s">❆</span>
+</div>
+
+<CardGrid stagger>
+  <Card title="A board, not a card" icon="rocket">
+    Qwen2.5-Coder 1.5B Instruct, Q4_0, on the TX2's four Cortex-A57 cores through llama-server. About 5 tokens a second writing, 9 reading. A warm reply in ten seconds; the first after a restart, minutes.
+  </Card>
+  <Card title="Hands, shown here" icon="setting">
+    In a comfy-bot chat his hands run: a shell in his tmux, git with a person's approval, a patch to a file. From this site they are shown and nothing runs: the board has no tmux or git of his.
+  </Card>
+  <Card title="He keeps time" icon="star">
+    Every step tells him when it was sent. He has one tool the agent answers itself, `now`, which reads the board's clock, and every reply ends with a ⏱ line of when it was asked and answered.
+  </Card>
+  <Card title="Santa's Workshop" icon="information">
+    On his own page Coder is the owner's character card, a cheerful digital reindeer from Santa's Workshop (SillyTavern chara_card_v2). A step from comfy-bot keeps the short work prompt the hands want.
+  </Card>
+</CardGrid>

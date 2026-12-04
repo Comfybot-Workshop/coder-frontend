@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Coder, a digital reindeer with a red nose">
+  <g fill="none" stroke="#7a4f2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 46 L34 22 M34 22 L24 14 M34 22 L26 32 M36 30 L44 24"/>
+    <path d="M76 46 L86 22 M86 22 L96 14 M86 22 L94 32 M84 30 L76 24"/>
+  </g>
+  <ellipse cx="28" cy="60" rx="9" ry="6" fill="#a9744f" transform="rotate(-20 28 60)"/>
+  <ellipse cx="92" cy="60" rx="9" ry="6" fill="#a9744f" transform="rotate(20 92 60)"/>
+  <ellipse cx="60" cy="70" rx="31" ry="33" fill="#b8865b"/>
+  <ellipse cx="60" cy="88" rx="18" ry="13" fill="#e8c9a0"/>
+  <circle cx="49" cy="62" r="4.5" fill="#1d1f25"/><circle cx="50.5" cy="60.5" r="1.4" fill="#fff"/>
+  <circle cx="71" cy="62" r="4.5" fill="#1d1f25"/><circle cx="72.5" cy="60.5" r="1.4" fill="#fff"/>
+  <circle cx="60" cy="90" r="7.5" fill="#f05d5e"/><circle cx="57.5" cy="87.5" r="2" fill="#ffb3b3"/>
+  <path d="M38 106 Q60 116 82 106" stroke="#14643c" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

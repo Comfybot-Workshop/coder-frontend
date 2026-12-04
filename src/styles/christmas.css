@@ -1,0 +1,102 @@
+/* Coder's Christmas: holly green and cranberry red on the dark of the status
+   page the agent serves on the TX2 (coder/pages/status.html), with a candy-cane
+   stripe under the header and a little snow. Starlight's own variables are
+   overridden here, so the theme follows the light/dark switch. */
+:root {
+	--sl-color-accent-low: #0f3d27;
+	--sl-color-accent: #3ecf8e;
+	--sl-color-accent-high: #c8f5dd;
+	--sl-color-white: #f3f3f6;
+	--sl-color-gray-1: #e6e6ea;
+	--sl-color-gray-2: #c4c6cf;
+	--sl-color-gray-3: #9a9cab;
+	--sl-color-gray-4: #5d606d;
+	--sl-color-gray-5: #3a3d48;
+	--sl-color-gray-6: #1d1f25;
+	--sl-color-black: #15161a;
+	--sl-color-bg-sidebar: #171920;
+	--sl-color-hairline-shade: #2c2f38;
+	/* the page's own */
+	--xmas-red: #6b2030;
+	--xmas-green: #14643c;
+	--xmas-bright-red: #f05d5e;
+	--xmas-live: #3ecf8e;
+	--xmas-wait: #e0b341;
+	--xmas-card: #1d1f25;
+	--xmas-line: #2c2f38;
+	--xmas-console: #101115;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #cfeedd;
+	--sl-color-accent: #14643c;
+	--sl-color-accent-high: #0b3a22;
+	--sl-color-white: #15161a;
+	--sl-color-gray-1: #1d1f25;
+	--sl-color-gray-2: #3a3d48;
+	--sl-color-gray-3: #5d606d;
+	--sl-color-gray-4: #9a9cab;
+	--sl-color-gray-5: #c4c6cf;
+	--sl-color-gray-6: #eef0f4;
+	--sl-color-gray-7: #f7f8fa;
+	--sl-color-black: #fbfbfd;
+	--sl-color-bg-sidebar: #f2f4f7;
+	--xmas-card: #ffffff;
+	--xmas-line: #d8dbe3;
+	--xmas-console: #f2f4f7;
+}
+
+/* A candy-cane stripe under the site header. */
+header.header {
+	border-bottom: 0;
+	box-shadow: inset 0 -4px 0 0 transparent;
+	background-image: repeating-linear-gradient(135deg, #b4262f 0 12px, #f3f3f6 12px 24px);
+	background-size: 100% 4px;
+	background-repeat: no-repeat;
+	background-position: bottom;
+}
+.site-title {
+	gap: 0.4rem;
+}
+.site-title::before {
+	content: '';
+	display: inline-block;
+	width: 1.6em;
+	height: 1.6em;
+	background: url('/favicon.svg') center / contain no-repeat;
+}
+
+/* Snow: a dozen flakes falling behind the content, none when motion is reduced. */
+.snow {
+	pointer-events: none;
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	z-index: 0;
+}
+.snow span {
+	position: absolute;
+	top: -2em;
+	color: var(--sl-color-gray-3);
+	opacity: 0.7;
+	font-size: 1rem;
+	animation: snowfall 14s linear infinite;
+	animation-delay: var(--d, 0s);
+	left: var(--x, 50%);
+	user-select: none;
+}
+.snow span:nth-child(odd) { font-size: 0.7rem; animation-duration: 18s; }
+.snow span:nth-child(3n) { font-size: 1.3rem; animation-duration: 11s; opacity: 0.5; }
+@keyframes snowfall {
+	to { transform: translateY(110vh) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.snow { display: none; }
+}
+
+/* Home splash: the reindeer. */
+.hero img {
+	filter: drop-shadow(0 6px 18px rgba(62, 207, 142, 0.35));
+}
+.sl-markdown-content .card {
+	border-color: var(--xmas-line);
+}

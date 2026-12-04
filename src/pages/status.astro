@@ -1,0 +1,268 @@
+---
+/* Coder's status card, the one the agent serves at /status on the TX2
+   (coder/pages/status.html) and comfy-bot's /coder page showed before it
+   (#2383, #2388), in this site's frame. It reads GET /api/status on this host,
+   which the tunnel routes to the board. The Christmas of the old page is kept:
+   the stage behind the card fades between red and green, the card's edge with
+   the model server's state; so are its terminal quirks: a console of the last
+   20 checks with the time of each, the ● live / ○ reconnecting feed, the
+   pulsing phase pill, and a mono status line. Cloudflare Access keeps the page
+   and the API to the signed-in owner; a 401 or 403 from the API says so. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage frontmatter={{ title: 'Status', description: "Coder's card: the model server on the TX2, a console of checks, what he did lately.", tableOfContents: false, pagefind: false }} head={[{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]}>
+<div class="coder-status">
+  <p class="lede muted" id="lede">Opening…</p>
+
+  <section class="stage" id="stage">
+    <section class="card" id="card">
+      <h2>coder <span class="aside" id="aside"></span></h2>
+      <div class="head">
+        <b id="name">coder</b>
+        <span class="muted" id="endpoint"></span>
+        <span class="pill" id="phase">?</span>
+        <span class="muted" id="health"></span>
+        <span class="feed" id="feed">○ connecting…</span>
+      </div>
+      <ol class="steps" aria-label="coder: how far it is">
+        <li id="step-named">named</li><li id="step-health">health</li><li id="step-step">step</li>
+      </ol>
+      <div class="mono" id="status-line"></div>
+      <div class="note" id="note"></div>
+      <div class="console mono" id="console" aria-label="coder: health" aria-live="polite"><span class="muted">No check yet.</span></div>
+      <div class="row">
+        <button type="button" id="check" title="Ask the model server again">Check now</button>
+        <a class="signin" id="signin" href="/api/status" hidden>Sign in through Cloudflare Access, then come back</a>
+        <span class="muted small" id="next"></span>
+      </div>
+    </section>
+  </section>
+
+  <section class="card" id="lately">
+    <h2>What he did lately <span class="aside" id="kept"></span></h2>
+    <div id="traces"><p class="muted">…</p></div>
+    <p class="muted small">Kept in the agent's memory on the board, the last 20 steps, from his own page and from comfy-bot's host; a restart
+      empties it. His lessons and the Coder watch idea stay with comfy-bot, which runs his hands.</p>
+  </section>
+</div>
+</StarlightPage>
+
+<style is:global>
+  .coder-status .muted { color: var(--sl-color-gray-3); }
+  .coder-status .small { font-size: 13px; }
+  .coder-status .lede { margin: 0 0 14px; }
+  /* The Christmas of the old comfy-bot page: red to green and back, 6 s. */
+  @keyframes coder-fade {
+    0%, 15% { background-color: var(--xmas-red); }
+    40%, 60% { background-color: var(--xmas-green); }
+    85%, 100% { background-color: var(--xmas-red); }
+  }
+  @keyframes coder-edge {
+    0%, 15% { outline-color: var(--xmas-bright-red); }
+    40%, 60% { outline-color: var(--xmas-live); }
+    85%, 100% { outline-color: var(--xmas-bright-red); }
+  }
+  .coder-status .stage {
+    border-radius: 14px;
+    padding: 12px;
+    background-color: var(--xmas-red);
+    animation: coder-fade 6s ease-in-out infinite;
+    margin-bottom: 18px;
+  }
+  .coder-status .stage .card {
+    margin: 0;
+    outline: 2px solid var(--xmas-bright-red);
+    animation: coder-edge 6s ease-in-out infinite;
+  }
+  /* The card's edge follows the model server once it is known: steady green when it answers,
+     red when it does not, amber while it loads. The stage keeps fading. */
+  body[data-tone='live'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-live); }
+  body[data-tone='bad'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-bright-red); }
+  body[data-tone='wait'] .coder-status .stage .card { animation: none; outline-color: var(--xmas-wait); }
+  @media (prefers-reduced-motion: reduce) {
+    .coder-status .stage, .coder-status .stage .card { animation: none; }
+    .coder-status .stage { background: linear-gradient(90deg, var(--xmas-red), var(--xmas-green)); }
+  }
+  .coder-status .card { background: var(--xmas-card); border: 1px solid var(--xmas-line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+  .coder-status .card h2 { margin: 0 0 10px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+  .coder-status .card h2 .aside { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--sl-color-gray-3); }
+  .coder-status .head { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .coder-status .pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--xmas-line); color: var(--sl-color-gray-3); }
+  .coder-status .pill.live { color: var(--xmas-live); border-color: var(--xmas-live); }
+  .coder-status .pill.bad { color: var(--xmas-bright-red); border-color: var(--xmas-bright-red); }
+  .coder-status .pill.wait { color: var(--xmas-wait); border-color: var(--xmas-wait); }
+  .coder-status .pill.pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .coder-status .feed { margin-left: auto; font-size: 13px; color: var(--sl-color-gray-3); }
+  .coder-status .feed.on { color: var(--xmas-live); }
+  .coder-status ol.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 12px 0; }
+  .coder-status ol.steps li { flex: 1; text-align: center; font-size: 13px; padding: 5px; border-radius: 6px; background: var(--xmas-console); color: var(--sl-color-gray-3); border: 1px solid var(--xmas-line); margin: 0; }
+  .coder-status ol.steps li.done { color: var(--xmas-live); border-color: #2d5f49; }
+  .coder-status ol.steps li.now { color: var(--xmas-wait); border-color: #6b5a22; }
+  .coder-status .mono { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-wrap: break-word; }
+  .coder-status .note { padding: 8px 11px; border-radius: 7px; margin: 10px 0; background: var(--xmas-console); border-left: 3px solid var(--xmas-line); }
+  .coder-status .note.good { border-color: var(--xmas-live); }
+  .coder-status .note.bad { border-color: var(--xmas-bright-red); }
+  /* The console: a terminal of the checks, the newest at the bottom, a cursor blinking after it. */
+  .coder-status .console { background: var(--xmas-console); border: 1px solid var(--xmas-line); border-radius: 7px; padding: 8px 10px; max-height: 170px; overflow: auto; margin: 10px 0; }
+  .coder-status .console .good { color: var(--xmas-live); }
+  .coder-status .console .bad { color: var(--xmas-bright-red); }
+  .coder-status .console::after { content: '▍'; animation: blink 1.1s steps(1) infinite; color: var(--sl-color-gray-3); }
+  @keyframes blink { 50% { opacity: 0; } }
+  .coder-status .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .coder-status button { background: var(--sl-color-accent); color: #0d0e12; border: 0; border-radius: 7px; padding: 7px 15px; font: inherit; font-weight: 600; cursor: pointer; }
+  .coder-status button:disabled { opacity: .5; }
+  .coder-status .signin { color: var(--xmas-wait); }
+  .coder-status .trace { border-top: 1px solid var(--xmas-line); padding: 8px 0; }
+  .coder-status .trace summary { cursor: pointer; display: flex; gap: 4px 12px; flex-wrap: wrap; align-items: baseline; font-weight: 400; }
+  .coder-status .trace summary::marker, .coder-status .trace summary::-webkit-details-marker { display: none; }
+  .coder-status .when { color: var(--sl-color-gray-3); font-size: 13px; }
+  .coder-status .ask { font-weight: 600; }
+  .coder-status .call { display: block; font: 13px ui-monospace, Consolas, monospace; color: var(--sl-color-accent); margin-top: 4px; }
+  .coder-status .reply { margin-top: 6px; background: var(--xmas-console); border-radius: 6px; padding: 7px 9px; }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const EVERY = 10000;
+  type Call = { function?: { name?: string; arguments?: unknown }; name?: string; arguments?: unknown };
+  type Trace = { time: number; from: string; ask?: string; ms: number; reply?: string; error?: string; calls?: Call[] };
+  type Status = {
+    error_read?: string; denied?: boolean; ok?: boolean; phase?: string; health?: string; ms?: number; error?: string | null;
+    endpoint?: string; model?: string | null; version?: string; uptime?: number; steps?: number; failed?: number; recent?: Trace[]; time?: number;
+  };
+  let lines: { time: string; text: string; kind: string }[] = [];
+
+  function ago(t: number, now: number) {
+    const s = Math.max(0, Math.round(now - t));
+    if (s < 60) return `${s} s ago`;
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    return `${Math.round(s / 86400)} d ago`;
+  }
+  function span(secs = 0) {
+    const h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60);
+    return h ? `${h} h ${m} min` : `${m} min`;
+  }
+  function argsLine(a: unknown) {
+    if (a && typeof a === 'object') return Object.values(a as Record<string, unknown>).map(String).join(' ');
+    return a ? String(a) : '';
+  }
+  function tone(s: Status) {
+    if (s.error_read) return 'bad';
+    return s.ok ? 'live' : s.phase === 'loading' ? 'wait' : 'bad';
+  }
+  function stepState(s: Status, step: string) {
+    const named = !!s.endpoint;
+    if (step === 'named') return named ? 'done' : 'now';
+    if (step === 'health') return !named ? '' : s.ok ? 'done' : 'now';
+    return s.ok && (s.steps || 0) > (s.failed || 0) ? 'done' : s.ok ? 'now' : '';
+  }
+  function lede(s: Status) {
+    if (s.denied) return 'Not let in: this page and its API are for the signed-in owner. Sign in through Cloudflare Access and reload.';
+    if (s.error_read) return `Could not read the agent: ${s.error_read}`;
+    if (s.ok) return `Coder answers, with ${s.model || 'his model'} at ${s.endpoint}.`;
+    if (s.phase === 'loading') return 'The model server is loading the model.';
+    return `The model server at ${s.endpoint || '?'} did not answer. Steps fail until it does.`;
+  }
+  function remember(s: Status) {
+    const row = s.error_read
+      ? { text: `no answer · ${s.error_read}`, kind: 'bad' }
+      : s.ok ? { text: `health ok · ${s.model || '?'} · ${s.ms} ms`, kind: 'good' }
+             : { text: `${s.health}${s.error ? ' · ' + s.error : ''}`, kind: 'bad' };
+    lines = [...lines, { ...row, time: new Date().toLocaleTimeString() }].slice(-20);
+    const c = $('console');
+    c.replaceChildren(...lines.map(l => {
+      const d = document.createElement('div');
+      d.className = l.kind;
+      d.textContent = `${l.time}  ${l.text}`;
+      return d;
+    }));
+    c.scrollTop = c.scrollHeight;
+  }
+  function trace(t: Trace, now: number, open: boolean) {
+    const d = document.createElement('details');
+    d.className = 'trace';
+    d.open = open;
+    const sum = document.createElement('summary');
+    const calls = t.calls || [];
+    const hands = calls.length === 0 ? 'no hands' : calls.length === 1 ? '1 hand' : `${calls.length} hands`;
+    const when = document.createElement('span');
+    when.className = 'when';
+    when.textContent = `${ago(t.time, now)} · ${t.from === 'page' ? 'his page' : 'comfy-bot'} · ${(t.ms / 1000).toFixed(1)} s · ${t.error ? 'failed' : hands}`;
+    const ask = document.createElement('span');
+    ask.className = 'ask';
+    ask.textContent = `“${t.ask || '(no ask)'}”`;
+    sum.append(when, ask);
+    d.appendChild(sum);
+    for (const c of calls) {
+      const f = c.function || c;
+      const s = document.createElement('span');
+      s.className = 'call';
+      s.textContent = `${f.name || '?'} ${argsLine(f.arguments)}`;
+      d.appendChild(s);
+    }
+    const r = document.createElement('div');
+    r.className = 'mono reply';
+    r.textContent = t.error ? `error: ${t.error}` : (t.reply || '(nothing)');
+    d.appendChild(r);
+    return d;
+  }
+  function drawCard(s: Status) {
+    $('aside').textContent = `v${s.version} · up ${span(s.uptime)}`;
+    $('endpoint').textContent = s.endpoint || 'no CODER_ENDPOINT';
+    $('health').textContent = `${s.health}${s.ms ? ` · ${s.ms} ms` : ''}`;
+    for (const step of ['named', 'health', 'step']) $(`step-${step}`).className = stepState(s, step);
+    $('status-line').textContent = `model ${s.model || '-'} · steps ${s.steps} (${s.failed} failed) · up ${span(s.uptime)}\n`
+      + `steps run on the board's model server; git, tmux and approval stay with comfy-bot`;
+    const note = $('note');
+    if (s.ok) { note.className = 'note good'; note.textContent = 'The model server answers. Steps are POST /v1/step here; GET /health is the callers’ check.'; }
+    else { note.className = 'note bad'; note.textContent = `${s.error || 'The model server did not answer.'} Callers fall back to their own model.`; }
+  }
+  function drawLately(s: Status) {
+    const recent = [...(s.recent || [])].reverse();
+    $('kept').textContent = recent.length === 1 ? '1 step kept' : `${recent.length} steps kept`;
+    const none = document.createElement('p');
+    none.className = 'muted';
+    none.textContent = 'No step since the agent started. Ask him something from comfy-bot.';
+    $('traces').replaceChildren(...(recent.length ? recent.map((r, i) => trace(r, s.time || Date.now() / 1000, i === 0)) : [none]));
+  }
+  function draw(s: Status) {
+    const t = tone(s);
+    document.body.dataset.tone = t;
+    $('lede').textContent = lede(s);
+    const ph = $('phase');
+    ph.textContent = s.error_read ? '?' : (s.phase || '?');
+    ph.className = `pill ${t}${s.ok ? ' pulse' : ''}`;
+    $('feed').textContent = s.error_read ? '○ reconnecting…' : '● live';
+    $('feed').className = 'feed' + (s.error_read ? '' : ' on');
+    $('signin').hidden = !s.denied;
+    if (s.error_read) { remember(s); return; }
+    drawCard(s);
+    remember(s);
+    drawLately(s);
+  }
+  async function load() {
+    let s: Status;
+    try {
+      const r = await fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' });
+      if (r.status === 401 || r.status === 403) s = { error_read: `HTTP ${r.status}`, denied: true };
+      else if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      else s = await r.json();
+    } catch (e) {
+      s = { error_read: e instanceof Error ? e.message : String(e) };
+    }
+    draw(s);
+  }
+  $('check').addEventListener('click', async () => {
+    const b = $('check') as HTMLButtonElement;
+    b.disabled = true;
+    try { await load(); } finally { b.disabled = false; }
+  });
+  load();
+  setInterval(load, EVERY);
+  /* The terminal's quirk kept: a countdown to the next check, in the corner. */
+  let left = EVERY / 1000;
+  setInterval(() => { left = left <= 1 ? EVERY / 1000 : left - 1; $('next').textContent = `next check in ${left} s`; }, 1000);
+</script>
