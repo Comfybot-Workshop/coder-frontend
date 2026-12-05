@@ -3,7 +3,7 @@ title: The API
 description: What the agent on the TX2 answers, and what a caller needs.
 ---
 
-The agent on the board answers five routes. Through `coder.robkrum.com`
+The agent on the board answers five routes. Through `coder.comfybot.ai`
 three of them come through the Cloudflare Tunnel (see
 [How this site is served](/hosting/)); the rest of this host is this site.
 
@@ -22,7 +22,7 @@ sends a service token's two halves as headers with every request; a browser
 signs in once and carries the Access cookie.
 
 ```sh
-curl -s https://coder.robkrum.com/health \
+curl -s https://coder.comfybot.ai/health \
     -H "CF-Access-Client-Id: $CODER_ACCESS_ID" -H "CF-Access-Client-Secret: $CODER_ACCESS_SECRET"
 ```
 

@@ -3,7 +3,7 @@
 A frontend for Coder, the Digital Reindeer: the coding agent of
 [comfy-bot](https://github.com/biggestsonicfan/comfy-bot), running on a Jetson
 TX2. [Starlight](https://starlight.astro.build) (Astro), built by GitHub
-Actions and published by GitHub Pages at <https://coder.robkrum.com>.
+Actions and published by GitHub Pages at <https://coder.comfybot.ai>.
 
 - `/` home: the splash, then the talk with him (the same as `/status/talk/`,
   `src/components/Talk.astro`); a visitor not signed in sees his greeting and a
