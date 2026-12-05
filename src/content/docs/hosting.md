@@ -77,8 +77,9 @@ service gets to "403 everyone else".
 ## What else moved
 
 - The agent's own talk page lived at `/` on this host. Through
-  `coder.robkrum.com` that is now this site's home, and the talk is this
-  site's [`/status/talk/`](/status/talk/); the agent still serves its own at
+  `coder.robkrum.com` that is now this site's home, with the talk under its splash
+  (and on its own at [`/status/talk/`](/status/talk/)); the home page is public, the
+  `/v1/step` it sends is not, so a visitor signs in first; the agent still serves its own at
   `/` on the board and through comfy-bot's `/api/coder/site/`, which fetches
   it with the service token.
 - comfy-bot's `CODER_URL` stays `https://coder.robkrum.com`: `/v1/step` and

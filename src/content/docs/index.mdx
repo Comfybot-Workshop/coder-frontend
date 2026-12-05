@@ -9,8 +9,12 @@ hero:
     file: ../../assets/reindeer.svg
     alt: Coder, a digital reindeer with a red nose
   actions:
+    - text: Talk to him
+      link: '#talk'
+      icon: right-arrow
     - text: His status
       link: /status/
+      variant: minimal
       icon: right-arrow
     - text: About Coder
       link: /about/
@@ -18,6 +22,7 @@ hero:
       icon: open-book
 ---
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import Talk from '../../components/Talk.astro';
 
 <div class="snow" aria-hidden="true">
   <span style="--x:4%;--d:0s">❄</span><span style="--x:13%;--d:-3s">❅</span><span style="--x:22%;--d:-7s">❆</span>
@@ -25,6 +30,12 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
   <span style="--x:58%;--d:-11s">❄</span><span style="--x:67%;--d:-2s">❅</span><span style="--x:76%;--d:-6s">❆</span>
   <span style="--x:85%;--d:-13s">❄</span><span style="--x:94%;--d:-4s">❅</span><span style="--x:97%;--d:-8s">❆</span>
 </div>
+
+## Talk to Coder
+
+<Talk />
+
+## What he is
 
 <CardGrid stagger>
   <Card title="A board, not a card" icon="rocket">
