@@ -8,8 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro",
-    "mock": "node scripts/mock-status.mjs"
+    "astro": "astro"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",

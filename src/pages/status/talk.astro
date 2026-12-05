@@ -1,11 +1,11 @@
 ---
-/* Talk to Coder on its own page (src/components/Talk.astro; the home page has it too, #2423).
-   It lives under /status/ so Cloudflare Access covers it with the status page: whoever
-   reaches POST /v1/step runs the board's CPU, and a sign-in here comes back here. */
+/* His status and his talk moved into comfy-bot (#2464): coder.comfybot.ai is
+   GitHub Pages only, and the TX2 is reached through https://comfybot.ai/coder.
+   An old link or bookmark lands here and is sent on. */
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import Talk from '../../components/Talk.astro';
+const APP = 'https://comfybot.ai/coder';
 ---
 
-<StarlightPage frontmatter={{ title: 'Talk to Coder', description: 'Ask the coding reindeer on the TX2 something about code.', tableOfContents: false, pagefind: false }} head={[{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]}>
-<Talk />
+<StarlightPage frontmatter={{ title: 'Coder is on comfybot.ai', description: 'His talk and his status are at comfybot.ai/coder.', tableOfContents: false, pagefind: false, head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }, { tag: 'meta', attrs: { 'http-equiv': 'refresh', content: `0; url=${APP}` } }] }}>
+<p>His talk and his status are in comfy-bot now: <a href={APP}>comfybot.ai/coder</a>.</p>
 </StarlightPage>
