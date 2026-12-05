@@ -1,14 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Coder, a digital reindeer with a red nose">
-  <g fill="none" stroke="#7a4f2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M44 46 L34 22 M34 22 L24 14 M34 22 L26 32 M36 30 L44 24"/>
-    <path d="M76 46 L86 22 M86 22 L96 14 M86 22 L94 32 M84 30 L76 24"/>
-  </g>
-  <ellipse cx="28" cy="60" rx="9" ry="6" fill="#a9744f" transform="rotate(-20 28 60)"/>
-  <ellipse cx="92" cy="60" rx="9" ry="6" fill="#a9744f" transform="rotate(20 92 60)"/>
-  <ellipse cx="60" cy="70" rx="31" ry="33" fill="#b8865b"/>
-  <ellipse cx="60" cy="88" rx="18" ry="13" fill="#e8c9a0"/>
-  <circle cx="49" cy="62" r="4.5" fill="#1d1f25"/><circle cx="50.5" cy="60.5" r="1.4" fill="#fff"/>
-  <circle cx="71" cy="62" r="4.5" fill="#1d1f25"/><circle cx="72.5" cy="60.5" r="1.4" fill="#fff"/>
-  <circle cx="60" cy="90" r="7.5" fill="#f05d5e"/><circle cx="57.5" cy="87.5" r="2" fill="#ffb3b3"/>
-  <path d="M38 106 Q60 116 82 106" stroke="#14643c" stroke-width="6" fill="none" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Coder: the Jetson TX2">
+  <!-- Coder's logo (#2420): the Jetson TX2 he runs on. A 64-unit square: the
+       case at (10,22) 44 by 36, its grille a 4-unit lattice of 1.5-unit holes
+       (10 columns, 8 rows), two antennas 9 units apart, and three lamps, each a
+       2-unit point in a 7-unit glow. -->
+  <defs>
+    <pattern id="holes" x="12" y="24" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#628b83"/>
+    </pattern>
+    <radialGradient id="red">
+      <stop offset="0" stop-color="#ff5a5f" stop-opacity=".8"/>
+      <stop offset=".3" stop-color="#d93d44" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#d93d44" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="green">
+      <stop offset="0" stop-color="#5dff6e" stop-opacity=".9"/>
+      <stop offset=".3" stop-color="#28c349" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#28c349" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#69ff69"/>
+  <!-- the antennas -->
+  <rect x="38.75" y="4" width="2.5" height="18" fill="#343156"/>
+  <rect x="47.75" y="4" width="2.5" height="18" fill="#343156"/>
+  <!-- the case and its grille -->
+  <rect x="10" y="22" width="44" height="36" rx="1.5" fill="#285049" stroke="#628b83" stroke-width="1.5"/>
+  <rect x="12" y="24" width="40" height="32" fill="url(#holes)"/>
+  <!-- the lamps: two red, one green, the green one spilling over the edge -->
+  <circle cx="22" cy="30" r="7" fill="url(#red)"/>
+  <circle cx="22" cy="30" r="2" fill="#d93d44"/>
+  <circle cx="38" cy="46" r="7" fill="url(#red)"/>
+  <circle cx="38" cy="46" r="2" fill="#d93d44"/>
+  <circle cx="24" cy="54" r="7" fill="url(#green)"/>
+  <circle cx="24" cy="54" r="2" fill="#28c349"/>
 </svg>
