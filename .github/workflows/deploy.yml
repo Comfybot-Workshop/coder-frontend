@@ -1,6 +1,6 @@
 # Builds the Starlight site and publishes it to GitHub Pages on every push to
 # main. The repository's Pages source must be "GitHub Actions"; the custom
-# domain is public/CNAME (coder.robkrum.com). Nothing here talks to the TX2.
+# domain is public/CNAME (coder.comfybot.ai). Nothing here talks to the TX2.
 name: Deploy to GitHub Pages
 
 on:

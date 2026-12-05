@@ -5,7 +5,7 @@ import starlight from '@astrojs/starlight';
 // The site is served by GitHub Pages at the custom domain, so `site` is the
 // domain and there is no `base` (docs/hosting.md says how the domain reaches it).
 export default defineConfig({
-	site: 'https://coder.robkrum.com',
+	site: 'https://coder.comfybot.ai',
 	integrations: [
 		starlight({
 			title: 'Coder',
