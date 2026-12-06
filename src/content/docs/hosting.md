@@ -3,12 +3,16 @@ title: How this site is served
 description: GitHub Pages at coder.comfybot.ai; the agent on the TX2 has a name of its own, reached through comfy-bot.
 ---
 
-This site is the [coder-frontend](https://github.com/biggestsonicfan/coder-frontend)
+This site is the [coder-frontend](https://github.com/Comfybot-Workshop/coder-frontend)
 repository, built by its GitHub Actions workflow and published by GitHub
 Pages at the custom domain `coder.comfybot.ai`. That name is this site and
 nothing else (comfy-bot #2464): the agent on the TX2 is not on it.
 
-- **People** talk to him, and see his status, in comfy-bot:
+- **People** talk to him on this site's [home page](/#talk) (comfy-bot #2467):
+  the page calls comfy-bot's public route for the board,
+  `https://comfybot.ai/api/coder/tx2/`, from the browser, and comfy-bot's host
+  lets this origin in (CORS) and passes the ask on. His status, and Max, the
+  bigger Coder on comfy-bot's server, are in comfy-bot:
   [comfybot.ai/coder](https://comfybot.ai/coder), for someone signed in there.
   This site's `/status/` and `/status/talk/` send old links there.
 - **comfy-bot's host** calls the board at `tx2.comfybot.ai` (its
@@ -27,7 +31,8 @@ nothing else (comfy-bot #2464): the agent on the TX2 is not on it.
 
 ## On Cloudflare, once
 
-1. **DNS** of `comfybot.ai`: a CNAME `coder` → `biggestsonicfan.github.io`,
+1. **DNS** of `comfybot.ai`: a CNAME `coder` → `comfybot-workshop.github.io`
+   (the repository is the Comfybot-Workshop organisation's now),
    **DNS only** (grey cloud), so GitHub sees its own record and serves its own
    certificate. A named record wins over comfy-bot's `*.comfybot.ai`.
 2. **Zero Trust → Networks → Connectors → coder-tx2 → Published application

@@ -3,7 +3,7 @@ title: About Coder
 description: What Coder is, where he came from, and what the TX2 changed.
 ---
 
-Coder is the coding agent of the [comfy-bot](https://github.com/biggestsonicfan/comfy-bot)
+Coder is the coding agent of the [comfy-bot](https://github.com/Comfybot-Workshop/comfy-bot)
 project: the `@coder` the elves call on, with hands for git, a shell and
 patches. In December 2026 he was cut loose from the chat app and made to
 run on the Jetson TX2 in the house (Pinboard #2385, #2388), as the

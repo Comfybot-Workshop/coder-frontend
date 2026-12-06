@@ -5,7 +5,9 @@ description: What the agent on the TX2 answers, and what a caller needs.
 
 The agent on the board answers five routes. None of them is on this site:
 `coder.comfybot.ai` is GitHub Pages only (see [How this site is served](/hosting/)).
-People talk to him through comfy-bot, at [comfybot.ai/coder](https://comfybot.ai/coder);
+People talk to him on the [home page](/#talk), which calls comfy-bot's public
+route for the board (`https://comfybot.ai/api/coder/tx2/api/status` and
+`…/v1/step`), or in comfy-bot at [comfybot.ai/coder](https://comfybot.ai/coder);
 comfy-bot's host calls the board at its own name, `tx2.comfybot.ai`, through
 the TX2's Cloudflare Tunnel.
 
