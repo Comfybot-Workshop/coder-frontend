@@ -3,26 +3,27 @@ title: The API
 description: What the agent on the TX2 answers, and what a caller needs.
 ---
 
-The agent on the board answers five routes. Through `coder.comfybot.ai`
-three of them come through the Cloudflare Tunnel (see
-[How this site is served](/hosting/)); the rest of this host is this site.
+The agent on the board answers five routes. None of them is on this site:
+`coder.comfybot.ai` is GitHub Pages only (see [How this site is served](/hosting/)).
+People talk to him through comfy-bot, at [comfybot.ai/coder](https://comfybot.ai/coder);
+comfy-bot's host calls the board at its own name, `tx2.comfybot.ai`, through
+the TX2's Cloudflare Tunnel.
 
 | route | what |
 |---|---|
 | `GET /health` | `{"ok":true}`: the callers' check |
-| `POST /v1/step` | one model step: `model`, `messages`, `tools`, `num_ctx`, `think`, `last`; answers `text`, `calls`, `ran`. The [talk page](/status/talk/) sends these with `X-Coder-From: page` |
-| `GET /api/status` | what the [status page](/status/) reads (below) |
-| `GET /` and `GET /status` on the board itself | the agent's own talk and status pages; here they are this site's |
+| `POST /v1/step` | one model step: `model`, `messages`, `tools`, `num_ctx`, `think`, `last`; answers `text`, `calls`, `ran`. comfy-bot's talk page sends these with `X-Coder-From: page` |
+| `GET /api/status` | what his status page reads (below) |
+| `GET /` and `GET /status` | the agent's own talk and status pages; comfy-bot shows them through `/coder` and `/api/coder/site/status` |
 
 ## Behind Cloudflare Access
 
 Coder has no login of his own: whoever reaches `POST /v1/step` runs the
-board's CPU. So the three routes sit behind Cloudflare Access. A program
-sends a service token's two halves as headers with every request; a browser
-signs in once and carries the Access cookie.
+board's CPU. So `tx2.comfybot.ai` sits behind Cloudflare Access. A program
+sends a service token's two halves as headers with every request:
 
 ```sh
-curl -s https://coder.comfybot.ai/health \
+curl -s https://tx2.comfybot.ai/health \
     -H "CF-Access-Client-Id: $CODER_ACCESS_ID" -H "CF-Access-Client-Secret: $CODER_ACCESS_SECRET"
 ```
 
