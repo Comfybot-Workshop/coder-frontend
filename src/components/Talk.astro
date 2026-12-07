@@ -4,25 +4,31 @@
    GitHub Pages only, so the page calls comfy-bot's host from the browser: its public
    route for the TX2, https://comfybot.ai/api/coder/tx2/ (status and POST v1/step), which
    adds the Access service token and the X-Coder-From: page mark itself and lets this
-   origin in (CORS, comfy-bot #2467). Nobody signs in. Max, the bigger Coder on comfy-bot's
-   server, stays at https://comfybot.ai/coder for someone signed in there. With "his
+   origin in (CORS, comfy-bot #2467). Nobody signs in here. Someone whose browser has
+   comfybot.ai's sign-in cookie gets Max, the bigger Coder on comfy-bot's server (owner,
+   #2467): the page first asks https://comfybot.ai/api/coder/site/api/status with the
+   cookie; when that answers, the talk goes to .../site/v1/step (Max first, the TX2 when
+   he does not answer; the reply's X-Coder-Twin says who), else to the TX2's open route.
+   His training and his status pages are the admin's, on comfy-bot, and not linked here. With "his
    hands" on the step carries the run/git/patch tools and the page shows what he would
    do; nothing runs, the board has no tmux or git of his. His card is a copy of the
    agent's (src/data/coder.json, src/lib/persona.ts). The talk is kept in this tab
    (sessionStorage `coder-talk`). */
 const APP = 'https://comfybot.ai/coder';
 const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/tx2/';
+const MAX = import.meta.env.PUBLIC_CODER_MAX_API || 'https://comfybot.ai/api/coder/site/';
 ---
 
-<div class="coder-status coder-talk" id="talk" data-api={API}>
+<div class="coder-status coder-talk" id="talk" data-api={API} data-max={MAX}>
   <p class="lede muted" id="intro">The coding agent on the Jetson TX2: a small model (<span id="model">…</span>) on the board's four ARM cores.
     Ask him something about code. A reply takes ten seconds to a minute; the first one after a restart, a few minutes.
     With <b>his hands</b> on, he reaches for git, a shell or a patch the way he does in a chat: here you see what he would do,
     and nothing runs. Every reply ends with a ⏱ line: when it was asked, when it was answered, and what the model counted in between.</p>
+  <p class="lede muted" id="signed" hidden>You are signed in to comfybot.ai, so you are asking <b>Max</b>: the same Coder with a bigger model, on comfybot.ai's server. The TX2 answers when he does not.</p>
 
   <section class="stage">
     <section class="card" id="card">
-      <h2><span id="name">Coder</span> <span class="muted small" id="state"><span class="dot" id="dot"></span>…</span> <span class="aside"><a href={APP}>his status, and Max</a></span></h2>
+      <h2><span id="name">Coder</span> <span class="muted small" id="state"><span class="dot" id="dot"></span>…</span> <span class="aside"><a href={APP}>his talk on comfybot.ai</a></span></h2>
       <div class="log" id="log" aria-live="polite"></div>
       <form id="ask">
         <textarea id="text" placeholder="How do I undo my last commit but keep the changes?" aria-label="Your ask"></textarea>
@@ -146,6 +152,13 @@ const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/t
   }
   /* comfy-bot's public route for the TX2 (see the top of this file). */
   const API = ($('talk').dataset.api || '').replace(/\/*$/, '/');
+  /* Max's route, for a browser with comfybot.ai's sign-in cookie; `max` once it has answered. */
+  const MAX = ($('talk').dataset.max || '').replace(/\/*$/, '/');
+  const WHERE: Record<string, string> = { local: 'on Max', tx2: 'on the TX2' };
+  let max = false;
+  const door = () => (max ? MAX : API);
+  const pass = (): RequestCredentials => (max ? 'include' : 'omit');
+  const refused = (r: Response) => r.status === 401 || r.status === 403;
   async function readReply(r: Response, secs: number): Promise<Msg> {
     if (r.status === 524) return { role: 'assistant', error: true, content: `No reply within Cloudflare's 100 s (${secs} s). The model is probably cold after a restart: ask again in a minute.` };
     if (!r.ok) {
@@ -155,16 +168,20 @@ const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/t
     const got = await r.json();
     const calls: Call[] = got.calls || [];
     const content = got.text || (calls.length ? '' : '(nothing)');
-    return { role: 'assistant', content, calls, ran: got.ran || [], took: `${secs} s` };
+    const where = WHERE[r.headers.get('X-Coder-Twin') || ''];
+    return { role: 'assistant', content, calls, ran: got.ran || [], took: [`${secs} s`, where].filter(Boolean).join(', ') };
   }
   async function step(text: string, hands: boolean, started: number): Promise<Msg> {
+    const send = () => fetch(door() + 'v1/step', {
+      method: 'POST',
+      credentials: pass(),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'coder', messages: messages(hands), tools: toolsFor(hands), num_ctx: 4096, think: false, last: last(text) }),
+    });
     try {
-      const r = await fetch(API + 'v1/step', {
-        method: 'POST',
-        credentials: 'omit',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'coder', messages: messages(hands), tools: toolsFor(hands), num_ctx: 4096, think: false, last: last(text) }),
-      });
+      /* The sign-in ended (a refusal, which the browser may hide for want of CORS): the TX2's open route. */
+      let r = max ? await send().catch(() => null) : await send();
+      if (!r || (max && refused(r))) { signedOut(); r = await send(); }
       return await readReply(r, Math.round((Date.now() - started) / 1000));
     } catch (err) {
       return { role: 'assistant', error: true, content: `No answer: ${err instanceof Error ? err.message : String(err)}` };
@@ -196,9 +213,25 @@ const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/t
     $('state').replaceChildren($('dot'), document.createTextNode(state));
     $('model').textContent = model || "the board's model";
   }
+  function signedOut() {
+    max = false;
+    $('signed').hidden = true;
+  }
+  /* Whether this browser is signed in to comfybot.ai: Max's state answers with the cookie.
+     Anyone else is refused there (or the browser is, with no CORS on the refusal). */
+  async function signIn() {
+    if (!MAX) return;
+    try {
+      const r = await fetch(MAX + 'api/status', { cache: 'no-store', credentials: 'include' });
+      if (refused(r)) return;
+      max = true;
+      $('signed').hidden = false;
+    } catch { /* not signed in */ }
+  }
   async function look() {
     try {
-      const r = await fetch(API + 'api/status', { cache: 'no-store', credentials: 'omit' });
+      let r = await fetch(door() + 'api/status', { cache: 'no-store', credentials: pass() });
+      if (max && refused(r)) { signedOut(); r = await fetch(API + 'api/status', { cache: 'no-store', credentials: 'omit' }); }
       if (!r.ok) { show('bad', r.status === 503 ? 'the board is not set up on comfybot.ai' : `no answer (${r.status})`); return; }
       const s = await r.json();
       if (s.ok) show('live', 'ready', s.model);
@@ -214,6 +247,6 @@ const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/t
   $('name').textContent = PERSONA.name;
   greet(); save();
   draw();
-  look();
+  signIn().then(look);
   setInterval(look, 30000);
 </script>
