@@ -1,16 +1,219 @@
 ---
-/* Where to talk to Coder (#2423, comfy-bot #2464). This site is GitHub Pages
-   only: the agent on the TX2 has no route on coder.comfybot.ai any more. His
-   talk and his status live in comfy-bot, at https://comfybot.ai/coder, for
-   someone signed in there; comfy-bot's host calls the board with its Access
-   service token. */
+/* The talk with Coder on the TX2, on the home page under the splash (#2423, comfy-bot
+   #2467): the owner wants him here, not only behind comfy-bot's sign-in. This site is
+   GitHub Pages only, so the page calls comfy-bot's host from the browser: its public
+   route for the TX2, https://comfybot.ai/api/coder/tx2/ (status and POST v1/step), which
+   adds the Access service token and the X-Coder-From: page mark itself and lets this
+   origin in (CORS, comfy-bot #2467). Nobody signs in. Max, the bigger Coder on comfy-bot's
+   server, stays at https://comfybot.ai/coder for someone signed in there. With "his
+   hands" on the step carries the run/git/patch tools and the page shows what he would
+   do; nothing runs, the board has no tmux or git of his. His card is a copy of the
+   agent's (src/data/coder.json, src/lib/persona.ts). The talk is kept in this tab
+   (sessionStorage `coder-talk`). */
 const APP = 'https://comfybot.ai/coder';
+const API = import.meta.env.PUBLIC_CODER_API || 'https://comfybot.ai/api/coder/tx2/';
 ---
 
-<div class="coder-status coder-talk" id="talk">
-  <p class="lede muted">The coding agent on the Jetson TX2: a small model on the board's four ARM cores.
-    His talk and his status are in comfy-bot: ask him something about code at
-    <a href={APP}>comfybot.ai/coder</a>, signed in there. A reply takes ten seconds to a minute;
-    the first one after a restart, a few minutes.</p>
-  <p><a class="sl-link-button" href={APP}>Talk to Coder on comfybot.ai →</a></p>
+<div class="coder-status coder-talk" id="talk" data-api={API}>
+  <p class="lede muted" id="intro">The coding agent on the Jetson TX2: a small model (<span id="model">…</span>) on the board's four ARM cores.
+    Ask him something about code. A reply takes ten seconds to a minute; the first one after a restart, a few minutes.
+    With <b>his hands</b> on, he reaches for git, a shell or a patch the way he does in a chat: here you see what he would do,
+    and nothing runs. Every reply ends with a ⏱ line: when it was asked, when it was answered, and what the model counted in between.</p>
+
+  <section class="stage">
+    <section class="card" id="card">
+      <h2><span id="name">Coder</span> <span class="muted small" id="state"><span class="dot" id="dot"></span>…</span> <span class="aside"><a href={APP}>his status, and Max</a></span></h2>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form id="ask">
+        <textarea id="text" placeholder="How do I undo my last commit but keep the changes?" aria-label="Your ask"></textarea>
+        <div class="row">
+          <button type="submit" id="send">Ask</button>
+          <label><input type="checkbox" id="hands"> his hands (shown, not run)</label>
+          <span class="muted small mono" id="wait"></span>
+          <span class="spacer"></span>
+          <button type="button" class="ghost" id="clear">New talk</button>
+        </div>
+      </form>
+    </section>
+  </section>
+  <p class="muted small">Ctrl+Enter sends. The talk is kept in this tab only. The last thing he reads is your ask again, with the order to answer it:
+    without it the small model greets you once more instead.</p>
 </div>
+
+
+<style is:global>
+  .coder-talk .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--sl-color-gray-3); margin-right: 6px; vertical-align: 1px; }
+  .coder-talk .dot.live { background: var(--xmas-live); }
+  .coder-talk .dot.bad { background: var(--xmas-bright-red); }
+  .coder-talk .dot.wait { background: var(--xmas-wait); }
+  .coder-talk .log { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; min-height: 120px; max-height: 60vh; overflow: auto; }
+  .coder-talk .msg { padding: 10px 13px; border-radius: 10px; max-width: 92%; white-space: pre-wrap; word-wrap: break-word; margin: 0; }
+  .coder-talk .me { align-self: flex-end; background: var(--xmas-green); color: #fff; }
+  .coder-talk .her { align-self: flex-start; background: var(--xmas-console); border: 1px solid var(--xmas-line); }
+  .coder-talk .her.err { border-color: var(--xmas-bright-red); color: var(--xmas-bright-red); }
+  .coder-talk .her .call { background: var(--xmas-card); border: 1px solid var(--xmas-line); border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
+  .coder-talk .took { font-size: 12px; color: var(--sl-color-gray-3); margin-top: 4px; }
+  .coder-talk form { display: flex; flex-direction: column; gap: 8px; }
+  .coder-talk textarea { width: 100%; min-height: 70px; resize: vertical; background: var(--xmas-console); color: var(--sl-color-white); border: 1px solid var(--xmas-line); border-radius: 8px; padding: 10px; font: inherit; }
+  .coder-talk label { color: var(--sl-color-gray-3); font-size: 14px; }
+  .coder-talk .spacer { flex: 1; }
+  .coder-talk button.ghost { background: transparent; color: var(--sl-color-gray-3); border: 1px solid var(--xmas-line); font-weight: 400; }
+</style>
+
+<script>
+  import card from '../data/coder.json';
+  import { personaOf, type Persona } from '../lib/persona';
+
+  const PERSONA: Persona = personaOf(card);
+  const HANDS = 'You have hands:\n[RUN: command] runs a shell command now, in your tmux.\n[GIT: arguments] runs git; a person approves.\n[PATCH: path, change] edits a file.\nUse a hand when the ask needs one; otherwise answer.';
+  const KEPT = 12;
+  const ASK_CHARS = 300;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  type Call = { function?: { name?: string; arguments?: unknown }; name?: string; arguments?: unknown };
+  type Msg = { role: 'user' | 'assistant'; content: string; error?: boolean; greeting?: boolean; calls?: Call[]; ran?: { result?: string }[]; took?: string };
+  type Tool = { type: 'function'; function: { name: string; description: string; parameters: object } };
+  let talk: Msg[] = JSON.parse(sessionStorage.getItem('coder-talk') || '[]');
+
+  /* The ask restated, with the order to answer it, as the last line the model reads
+     (the agent puts it after its clock line, #2414): the 1.5B otherwise answers a code
+     question with another greeting, once it has greeted in the talk. */
+  function last(ask: string) {
+    const short = ask.length > ASK_CHARS ? ask.slice(0, ASK_CHARS - 1) + '…' : ask;
+    return `The visitor's last message: ${JSON.stringify(short)}. Answer it now, as ${PERSONA.name}: what it asks for, with the code or the commands when it wants them, briefly.`;
+  }
+  function tool(name: string, description: string, fields: string[]): Tool {
+    const properties = Object.fromEntries(fields.map((f) => [f, { type: 'string', description: f }]));
+    const parameters = { type: 'object', required: fields, properties };
+    return { type: 'function', 'function': { name, description, parameters } }; // quoted: lizard reads a bare `function` key as a nested function
+  }
+  /* `now` is the agent's own: it reads the clock on the board when he calls it. The hands are shown, not run. */
+  const NOW = tool('now', 'Reads the clock now: the unix time and the UTC date and time at this moment.', []);
+  const TOOLS = [tool('run', 'run', ['command']), tool('git', 'git', ['arguments']), tool('patch', 'patch', ['path', 'change'])];
+  const toolsFor = (hands: boolean) => (hands ? [NOW, ...TOOLS] : [NOW]);
+
+  function argsLine(a: unknown) {
+    if (a && typeof a === 'object') return Object.values(a as Record<string, unknown>).map(String).join(' ');
+    return a ? String(a) : '';
+  }
+  function callLine(c: Call) {
+    const f = c.function || c;
+    return `${f.name || '?'} ${argsLine(f.arguments)}`.trim();
+  }
+  function line(parent: HTMLElement, cls: string, text: string) {
+    const s = document.createElement(cls === 'took' ? 'div' : 'span');
+    s.className = cls;
+    s.textContent = text;
+    parent.appendChild(s);
+  }
+  function bubble(m: Msg) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + (m.role === 'user' ? 'me' : 'her') + (m.error ? ' err' : '');
+    d.textContent = m.content;
+    for (const r of m.ran || []) line(d, 'call', `read the clock: ${r.result}`);
+    for (const c of m.calls || []) line(d, 'call', 'would ' + callLine(c));
+    if (m.took) line(d, 'took', m.took);
+    $('log').appendChild(d);
+  }
+  function draw() {
+    $('log').replaceChildren();
+    talk.forEach(bubble);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+  function save() { sessionStorage.setItem('coder-talk', JSON.stringify(talk)); }
+  /* A new talk opens with one of the card's greetings. */
+  function greet() {
+    const g = PERSONA.greetings;
+    if (!talk.length && g.length) talk.push({ role: 'assistant', content: g[Math.floor(Math.random() * g.length)], greeting: true });
+  }
+  /* The card's lore whose words come up in the last few messages. */
+  function lore(recent: Msg[]) {
+    const said = recent.map((m) => m.content).join('\n').toLowerCase();
+    return PERSONA.lore.filter((e) => e.always || e.keys.some((k) => said.includes(k))).map((e) => e.content);
+  }
+  /* What the model sees: his card (and his hands, when on), the last of the talk without
+     errors (a call he made goes back as "I would ...", since nothing ran), then the card's
+     reminder. The agent adds the time of day after. */
+  function messages(hands: boolean) {
+    const kept = talk.filter((m) => !m.error).slice(-KEPT);
+    const system = [PERSONA.system, ...lore(kept.slice(-3)), hands ? HANDS : ''].filter(Boolean).join('\n\n');
+    const out: { role: string; content: string }[] = [{ role: 'system', content: system }];
+    for (const m of kept) {
+      const would = m.role === 'user' ? '' : (m.calls || []).map((c) => `(I would ${callLine(c)}; it did not run.)`).join('\n');
+      out.push({ role: m.role, content: [m.content, would].filter(Boolean).join('\n') });
+    }
+    if (PERSONA.after) out.push({ role: 'system', content: PERSONA.after });
+    return out;
+  }
+  /* comfy-bot's public route for the TX2 (see the top of this file). */
+  const API = ($('talk').dataset.api || '').replace(/\/*$/, '/');
+  async function readReply(r: Response, secs: number): Promise<Msg> {
+    if (r.status === 524) return { role: 'assistant', error: true, content: `No reply within Cloudflare's 100 s (${secs} s). The model is probably cold after a restart: ask again in a minute.` };
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({}));
+      return { role: 'assistant', error: true, content: `He could not answer (${r.status}): ${body.error || r.statusText}` };
+    }
+    const got = await r.json();
+    const calls: Call[] = got.calls || [];
+    const content = got.text || (calls.length ? '' : '(nothing)');
+    return { role: 'assistant', content, calls, ran: got.ran || [], took: `${secs} s` };
+  }
+  async function step(text: string, hands: boolean, started: number): Promise<Msg> {
+    try {
+      const r = await fetch(API + 'v1/step', {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'coder', messages: messages(hands), tools: toolsFor(hands), num_ctx: 4096, think: false, last: last(text) }),
+      });
+      return await readReply(r, Math.round((Date.now() - started) / 1000));
+    } catch (err) {
+      return { role: 'assistant', error: true, content: `No answer: ${err instanceof Error ? err.message : String(err)}` };
+    }
+  }
+  async function ask(e: Event) {
+    e.preventDefault();
+    const box = $('text') as HTMLTextAreaElement;
+    const text = box.value.trim();
+    if (!text) return;
+    const hands = ($('hands') as HTMLInputElement).checked;
+    talk.push({ role: 'user', content: text });
+    box.value = '';
+    draw(); save();
+    const send = $('send') as HTMLButtonElement;
+    send.disabled = true;
+    const started = Date.now();
+    const tick = setInterval(() => { $('wait').textContent = `thinking… ${Math.round((Date.now() - started) / 1000)} s`; }, 500);
+    const reply = await step(text, hands, started);
+    clearInterval(tick);
+    $('wait').textContent = '';
+    send.disabled = false;
+    talk.push(reply);
+    draw(); save();
+    box.focus();
+  }
+  function show(kind: string, state: string, model?: string | null) {
+    $('dot').className = `dot ${kind}`;
+    $('state').replaceChildren($('dot'), document.createTextNode(state));
+    $('model').textContent = model || "the board's model";
+  }
+  async function look() {
+    try {
+      const r = await fetch(API + 'api/status', { cache: 'no-store', credentials: 'omit' });
+      if (!r.ok) { show('bad', r.status === 503 ? 'the board is not set up on comfybot.ai' : `no answer (${r.status})`); return; }
+      const s = await r.json();
+      if (s.ok) show('live', 'ready', s.model);
+      else if (s.phase === 'loading') show('wait', 'loading the model', s.model);
+      else show('bad', 'the model server is down', s.model);
+    } catch {
+      show('bad', 'no answer');
+    }
+  }
+  $('ask').addEventListener('submit', ask);
+  $('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask(e); });
+  $('clear').addEventListener('click', () => { talk = []; greet(); save(); draw(); });
+  $('name').textContent = PERSONA.name;
+  greet(); save();
+  draw();
+  look();
+  setInterval(look, 30000);
+</script>

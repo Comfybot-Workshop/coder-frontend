@@ -13,7 +13,7 @@ export default defineConfig({
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/christmas.css', './src/styles/coder.css'],
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/biggestsonicfan/coder-frontend' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/Comfybot-Workshop/coder-frontend' },
 			],
 			sidebar: [
 				{ label: 'Status', link: '/status/', badge: { text: 'signed in', variant: 'caution' } },
