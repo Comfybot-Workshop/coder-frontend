@@ -30,6 +30,7 @@ const MAX = import.meta.env.PUBLIC_CODER_MAX_API || 'https://comfybot.ai/api/cod
     <section class="card" id="card">
       <h2><span id="name">Coder</span> <span class="muted small" id="state"><span class="dot" id="dot"></span>…</span> <span class="aside"><a href={APP}>his talk on comfybot.ai</a></span></h2>
       <div class="log" id="log" aria-live="polite"></div>
+      <p class="verify" id="verify" role="note">Coder can make mistakes. Check what he tells you before you rely on it.</p>
       <form id="ask">
         <textarea id="text" placeholder="How do I undo my last commit but keep the changes?" aria-label="Your ask"></textarea>
         <div class="row">
@@ -58,6 +59,8 @@ const MAX = import.meta.env.PUBLIC_CODER_MAX_API || 'https://comfybot.ai/api/cod
   .coder-talk .her { align-self: flex-start; background: var(--xmas-console); border: 1px solid var(--xmas-line); }
   .coder-talk .her.err { border-color: var(--xmas-bright-red); color: var(--xmas-bright-red); }
   .coder-talk .her .call { background: var(--xmas-card); border: 1px solid var(--xmas-line); border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
+  /* always in view under the talk (comfy-bot #2789) */
+  .coder-talk .verify { font-size: 13px; color: var(--xmas-wait); margin: 0 0 6px; }
   .coder-talk .took { font-size: 12px; color: var(--sl-color-gray-3); margin-top: 4px; }
   .coder-talk form { display: flex; flex-direction: column; gap: 8px; }
   .coder-talk textarea { width: 100%; min-height: 70px; resize: vertical; background: var(--xmas-console); color: var(--sl-color-white); border: 1px solid var(--xmas-line); border-radius: 8px; padding: 10px; font: inherit; }
