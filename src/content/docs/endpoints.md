@@ -39,7 +39,7 @@ should fall back when it can.
 
 ```json
 {
-  "name": "coder", "version": "0.1.0",
+  "name": "coder", "version": "0.5.0",
   "ok": true, "phase": "ready", "health": "ok", "ms": 12, "error": null,
   "endpoint": "http://coder-llm:8080/v1", "model": "qwen2.5-coder-1.5b-instruct-q4_0",
   "uptime": 5412, "steps": 7, "failed": 1, "time": 1796400000,
